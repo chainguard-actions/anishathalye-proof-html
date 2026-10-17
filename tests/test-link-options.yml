@@ -1,0 +1,33 @@
+name: Test allow_missing_href and check_external_hash options
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up git origin reachable inside Docker container
+        run: |
+          git config user.email "test@example.com"
+          git config user.name "Test User"
+          rm -rf "$GITHUB_WORKSPACE/.git-remote"
+          git init --bare "$GITHUB_WORKSPACE/.git-remote"
+          git push "$GITHUB_WORKSPACE/.git-remote" HEAD:refs/heads/act-harness
+          git remote set-url origin "$GITHUB_WORKSPACE/.git-remote" 2>/dev/null || \
+            git remote add origin "$GITHUB_WORKSPACE/.git-remote"
+
+      - id: action
+        uses: .
+        with:
+          directory: tests/fixtures/site-missing-href
+          check_html: "false"
+          check_favicon: "false"
+          check_opengraph: "false"
+          disable_external: "true"
+          allow_missing_href: "true"
+          check_external_hash: "false"
+
+      - name: Assert action succeeded with allow_missing_href enabled
+        run: |
+          echo "PASS: proof-html completed successfully with allow_missing_href and check_external_hash set"
