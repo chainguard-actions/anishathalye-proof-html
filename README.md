@@ -8,6 +8,7 @@ Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at
 
 | Version | Tag | Upstream commit |
 |---------|-----|-----------------|
+| v2.2.4 | [`v2.2.4`](https://github.com/chainguard-actions/anishathalye-proof-html/tree/v2.2.4) | [`3cb0083`](https://github.com/anishathalye/proof-html/commit/3cb0083534425b4902e6e77ac26ac3fe5b718f51) |
 | v2.2.5 | [`v2.2.5`](https://github.com/chainguard-actions/anishathalye-proof-html/tree/v2.2.5) | [`f060b76`](https://github.com/anishathalye/proof-html/commit/f060b7619c2410bd85d970459a60ef431cf47ed5) |
 
 ## Privacy
