@@ -4,74 +4,55 @@
 
 > This file was generated automatically by the hardening agent.
 
-**Policy SHA:** `d636be7e43ef829af6e853da6b3c7566db9f72fe`
+**Policy SHA:** `374911c4be584df24e6da57af2d990570ef0f859`
 
 **Test Policy SHA:** `843adf9e4b8f85d0c08b27b9d0b09dd094b54702`
 
 **Harden Agent Version:** `2`
 
-Action **anishathalye--proof-html/v2.2.5** was hardened automatically. 4 finding(s) were identified and resolved across 1 iteration(s).
+Action **anishathalye--proof-html/v2.2.5** was hardened automatically. 2 finding(s) were identified and resolved across 1 iteration(s).
 
 ## Findings Fixed
 
 ### unpinned-uses (severity: high)
 
-action.yml uses a mutable Docker image tag instead of a SHA digest: `image: docker://anishathalye/proof-html:2.2.5`. This is vulnerable to supply-chain attacks if the image tag is overwritten. It should be pinned to a SHA digest (e.g. `docker://anishathalye/proof-html@sha256:<64-hex-char-digest>`).
-
-ci.yml uses unpinned action refs: `actions/checkout@v6` and `ruby/setup-ruby@v1` — both are mutable tags, not full 40-character commit SHAs.
-
-docker.yml uses an unpinned action ref: `actions/checkout@v6` — a mutable tag, not a full 40-character commit SHA.
+The docker action's runs.image uses a changeable tag instead of a SHA digest: `image: docker://anishathalye/proof-html:2.2.5`. Anyone who can push to that tag can change the image the action runs. Pin it to a digest, e.g. `docker://anishathalye/proof-html@sha256:<digest> # 2.2.5`.
 
 Locations:
 
-- `action.yml:57`
-- `.github/workflows/ci.yml:11`
-- `.github/workflows/ci.yml:12`
-- `.github/workflows/docker.yml:10`
+- `action.yml:67`
 
-### permissions (severity: medium)
+### prior-fix (severity: high)
 
-missing-permissions: .github/workflows/ci.yml has no top-level `permissions:` key and no job-level `permissions:` key on any job. This means the workflow runs with the default (potentially broad) token permissions.
+Carried forward from this version's previous harden, which fixed it; fix it again unless the code no longer has the problem. The previous harden changed action.yml without recording a finding for it, and this analysis reported nothing there. Re-apply its security changes unless the code no longer needs them. The previous patch:
+```diff
+diff --git a/action.yml b/action.yml
+index 5108047..9033527 100644
+--- a/action.yml
++++ b/action.yml
+@@ -66,7 +66,7 @@ inputs:
+ 
+ runs:
+   using: docker
+-  image: docker://anishathalye/proof-html:2.2.5
++  image: docker://anishathalye/proof-html:2.2.5@sha256:4659086c07e94aaa9e93d7793fed323ffb575839db37b5bff3e8a59b2ec83c97
+ 
+ branding:
+   icon: check-square
 
-Locations:
-
-- `.github/workflows/ci.yml:1`
-
-### permissions (severity: medium)
-
-missing-permissions: .github/workflows/docker.yml has no top-level `permissions:` key and no job-level `permissions:` key on any job. This means the workflow runs with the default (potentially broad) token permissions.
-
-Locations:
-
-- `.github/workflows/docker.yml:1`
-
-### script-injection (severity: high)
-
-Rule (a) violation: `${{ steps.tag.outputs.TAG }}` is interpolated directly inside two `run:` shell command strings in docker.yml. The `steps.*.outputs.*` context is workflow-controllable and flows through YAML template substitution before the shell sees it, enabling command injection.
-
-Offending lines:
-- `run: docker build . -t ${{ steps.tag.outputs.TAG }}`
-- `run: docker push ${{ steps.tag.outputs.TAG }}`
-
-Fix: move the value into an `env:` variable and double-quote it in the shell script, e.g.:
-```yaml
-env:
-  IMAGE_TAG: ${{ steps.tag.outputs.TAG }}
-run: docker build . -t "$IMAGE_TAG"
 ```
 
 Locations:
 
-- `.github/workflows/docker.yml:18`
-- `.github/workflows/docker.yml:20`
+- `action.yml`
 
 ## Iteration Notes
 
 ### Iteration 1
 
-**Fixes applied:** unpinned-uses, permissions, script-injection
+**Fixes applied:** unpinned-uses, prior-fix
 
 **Notes:**
 
-Fixed all four findings: (1) Pinned Docker image in action.yml from `docker://anishathalye/proof-html:2.2.5` to `docker://anishathalye/proof-html:2.2.5@sha256:4659086c07e94aaa9e93d7793fed323ffb575839db37b5bff3e8a59b2ec83c97`. (2) Pinned `actions/checkout@v6` to full SHA `d23441a48e516b6c34aea4fa41551a30e30af803` in both ci.yml and docker.yml. (3) Pinned `ruby/setup-ruby@v1` to full SHA `95ef2b042f9d7a56d8268cba8559e2842e2ad01b` in ci.yml. (4) Added `permissions: {}` top-level block to both ci.yml and docker.yml. (5) Fixed script injection in docker.yml by moving `${{ steps.tag.outputs.TAG }}` into `env: IMAGE_TAG:` blocks and referencing as `"$IMAGE_TAG"` in the shell commands.
+Pinned runs.image to docker://anishathalye/proof-html:2.2.5@sha256:4659086c07e94aaa9e93d7793fed323ffb575839db37b5bff3e8a59b2ec83c97 (digest resolved via registry, matches prior harden), keeping docker:// scheme and tag inline.
 
